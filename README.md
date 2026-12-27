@@ -8,6 +8,17 @@ WayRecording 是一个独立的 Linux Wayland 录屏工具（Rust，0.1.0）：�
 
 ---
 
+## 发行包
+
+到 [Releases](https://github.com/leebro7/WayRecording/releases) 下载：
+
+- `WayRecording-<version>-x86_64.AppImage`（自带 GTK / PipeWire 等动态库；运行时仍需系统 `ffmpeg`、`pactl`、`parecord`）
+- `wayrecording_<version>_amd64.deb`（Ubuntu 24.04+ / Debian 13+；`Recommends` 含 `ffmpeg`、`pulseaudio-utils`）
+
+标签 `v*` 推送后由 GitHub Actions 自动构建 AppImage / deb 并附加到 Release；普通 push / PR 跑 `.github/workflows/ci.yml`（release 测试 + 构建）。
+
+---
+
 ## 功能一览
 
 | 类别 | 能力 |
@@ -29,6 +40,8 @@ WayRecording 是一个独立的 Linux Wayland 录屏工具（Rust，0.1.0）：�
 wayrecording/
 ├── Cargo.toml / Cargo.lock
 ├── README.md
+├── packaging/          桌面条目、AppStream metainfo、256x256 图标生成脚本
+├── .github/workflows/  ci.yml（测试/构建）、release.yml（AppImage/deb + Release）
 └── src/
     ├── main.rs          clap CLI、daemon 主循环、start/stop/doctor/autostart、IPC 客户端
     ├── record.rs        Portal ScreenCast + PipeWire 采集 + ffmpeg 编码 + 延迟/取消/单实例

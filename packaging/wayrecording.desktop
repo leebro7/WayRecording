@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=WayRecording
+Name[zh_CN]=WayRecording 录屏
+Comment=Wayland-native screen recorder (MP4, WebM, GIF, audio, delay)
+Exec=wayrecording settings
+Icon=wayrecording
+Terminal=false
+Categories=AudioVideo;Recorder;
+StartupNotify=false
