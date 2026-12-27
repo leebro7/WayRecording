@@ -63,21 +63,12 @@ sudo apt install \
 Rust 1.97.1，edition 2024。
 
 ```bash
-cd /home/leebro/WORKPLACE/Rust/wayrecording
+cd wayrecording
 cargo build --release
 # 产物：target/release/wayrecording
 ```
 
-> 本机测试时的特殊情况：`libpipewire` 开发文件是通过 `/tmp/opencode/pwdev` 的 pkg-config sysroot 提供的，因此每次 `cargo` 都带以下环境（**没有**写进 `.cargo/config.toml`）：
->
-> ```bash
-> export PKG_CONFIG_PATH=/tmp/opencode/pwdev/usr/lib/x86_64-linux-gnu/pkgconfig
-> export PKG_CONFIG_SYSROOT_DIR=/tmp/opencode/pwdev
-> export LIBCLANG_PATH=/usr/lib/x86_64-linux-gnu
-> export BINDGEN_EXTRA_CLANG_ARGS="-I/usr/include -I/usr/include/x86_64-linux-gnu -I/usr/lib/gcc/x86_64-linux-gnu/15/include"
-> ```
->
-> 正常系统若已 `apt install libpipewire-0.3-dev libspa-0.2-dev libclang-dev`，直接 `cargo build --release` 即可。
+> 正常系统安装上面的开发依赖后直接 `cargo build --release` 即可，无需额外环境变量。
 
 ### 安装（可选）
 
@@ -92,7 +83,7 @@ Type=Application
 Name=WayRecording
 Name[zh_CN]=WayRecording 录屏
 Comment=Wayland-native screen recorder
-Exec="/home/leebro/.local/bin/wayrecording" settings
+Exec="$HOME/.local/bin/wayrecording" settings
 Icon=media-record
 Terminal=false
 NoDisplay=true
@@ -257,7 +248,7 @@ wayrecording settings     # 独立打开
 | 录制快捷键 | 文本框，保存时用 `normalize_hotkey` 校验，无效则弹出错误对话框并拒绝保存 | `hotkey_record` |
 | 桌面通知 | 复选「显示倒计时、开始、完成与失败通知」 | `notifications` |
 
-底部按钮：`恢复默认`（把所有控件重置为默认值，提示「已恢复默认值（尚未保存…）」，不立即写盘）、`保存`（校验 → `sanitize()` → 原子写入 → 底部显示 `✓ 已保存到 /home/leebro/.config/wayrecording/config.toml（HH:MM:SS）；将在下次开始录制时生效`；失败时显示错误信息）、`关闭`（关闭窗口）。
+底部按钮：`恢复默认`（把所有控件重置为默认值，提示「已恢复默认值（尚未保存…）」，不立即写盘）、`保存`（校验 → `sanitize()` → 原子写入 → 底部显示 `✓ 已保存到 <配置路径>（HH:MM:SS）；将在下次开始录制时生效`；失败时显示错误信息）、`关闭`（关闭窗口）。
 
 窗口标题「WayRecording 设置」，顶部提示「更改在下次开始录制时生效（无需重启守护进程）；录制快捷键的修改需重启守护进程后生效。」深色 KDE 风格 GTK CSS（固定深色调色板，不依赖系统主题）。`settings` 是独立进程：由守护进程 IPC 拉起时不阻塞 daemon（已实测设置窗口打开期间 `ping` 正常返回）。
 
@@ -357,7 +348,7 @@ test result: ok. 51 passed; 0 failed; 0 ignored
 
 - `wayrecording settings` 启动后 AT-SPI 可读取应用 `wayrecording` 窗口「WayRecording 设置」，全部控件与说明可见（保存目录/浏览…、文件名模板、录制格式、帧率、鼠标指针、录制声音、系统声音设备、麦克风设备、分应用音频/刷新列表/手动应用名、延迟开始、录制快捷键、桌面通知、恢复默认/保存/关闭）。
 - 加载值正确：窗口读出 `CTRL+SHIFT+2`、模板 `WayRecording_%Y-%m-%d_%H-%M-%S`、保存目录与当前配置一致；fps 数字框 = 配置值 20，延迟 = 0；音频下拉当前项「不录音」，系统声音设备「默认输出（跟随系统默认输出）」（本机只有一个 sink），麦克风「默认输入（跟随系统默认输入）」，分应用「全部系统声音」。
-- 「恢复默认」→「保存」：控件恢复默认值，底部出现 `✓ 已保存到 /home/leebro/.config/wayrecording/config.toml（18:20:11）；将在下次开始录制时生效`，磁盘配置变为 `output_dir = "~/Videos/WayRecording"`、`fps = 30` 等默认值。
+- 「恢复默认」→「保存」：控件恢复默认值，底部出现 `✓ 已保存到 ~/.config/wayrecording/config.toml（18:20:11）；将在下次开始录制时生效`，磁盘配置变为 `output_dir = "~/Videos/WayRecording"`、`fps = 30` 等默认值。
 - 快捷键填写 `X` →「保存」：弹出错误对话框（Error 图标 + `快捷键「X」无效。规则（与 WayPin 相同）：…`），配置文件 `hotkey_record` 保持 `CTRL+SHIFT+2` 未被改写；点 OK 关闭提示。改回 `CTRL+SHIFT+2` 后再「保存」成功。
 - 「关闭」按钮可正常退出进程（AT-SPI 点击）。
 
@@ -366,7 +357,7 @@ test result: ok. 51 passed; 0 failed; 0 ignored
 ```
 WayRecording 0.1.0 诊断
 ...
-门户恢复令牌: 3 个（/home/leebro/.local/share/wayrecording/screencast）
+门户恢复令牌: 3 个（~/.local/share/wayrecording/screencast）
 XDG_SESSION_TYPE = wayland / XDG_CURRENT_DESKTOP = KDE / WAYLAND_DISPLAY = wayland-0 ...
 --- 外部工具 ---
 工具 ffmpeg: 可用（编码与音频合并（必需））
@@ -403,14 +394,10 @@ XDG_SESSION_TYPE = wayland / XDG_CURRENT_DESKTOP = KDE / WAYLAND_DISPLAY = wayla
 10. **`--region` 使用逻辑工作区坐标**，在缩放/多显示器下相对 PipeWire 工作区整帧的左上角；越界会报错（W/H 必须 >0 且不超过帧尺寸）。
 11. **托盘菜单点击未做自动化**：验证了 ksni 托盘注册（日志 `tray icon registered`）与菜单项构建；录制状态切换/设置/退出通过 IPC 与快捷键等价路径实测。
 12. **延迟与取消的竞态窗口**：等待门户 `Start` 时取消依赖关闭 portal 会话让 `Start` 尽快返回（约 2 秒超时后退出 130）；某些门户后端若不响应会话关闭，可能要等到门户返回才退出，但不会开始采集。
-13. 测试机没有物理麦克风、测试中使用的 440 Hz 测试音是临时生成文件（已清理）；测试产物、临时脚本均放在 `/tmp/opencode` 下，测试后已全部删除。
+13. 测试机没有物理麦克风、测试中使用的 440 Hz 测试音为临时生成文件（已清理）。
 
 ---
 
-## 清理与当前状态
+## License
 
-- 测试结束后已删除 `/tmp/opencode/wr-test`、`/tmp/opencode/audio-exp`、AT-SPI/IPC 辅助脚本；无残留 `wayrecording` / `ffmpeg` / `parecord` / `paplay` 进程；守护进程已停止；`~/.local/share/wayrecording`（测试期间产生的门户令牌）已删除，首次运行时自动重建。
-- `~/.config/wayrecording/config.toml` 保留为默认配置（与初次运行生成的一致）。
-- `~/.local/share/applications/wayrecording.desktop` 保留（门户识别 app id 与 GlobalShortcuts 需要，见「安装」）。
-- `/home/leebro/WORKPLACE/Rust/waypin` 与 `/tmp/opencode/waypin-v020-ref` 未被修改；WayPin 守护进程未被停止或改动（仅在前台运行过 `wayrecording` 自己的守护进程 `app-wayrecording.service`）。
-- 未创建/推送任何 GitHub 仓库；可选在本地 `git init` 并做初始提交（仅本地）。
+版权所有（All rights reserved）。仅供个人使用，未经授权不得商用或再分发。

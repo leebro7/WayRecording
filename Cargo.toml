@@ -3,7 +3,6 @@ name = "wayrecording"
 version = "0.1.0"
 edition = "2024"
 description = "Wayland-native screen recorder (XDG Portal ScreenCast + PipeWire + ffmpeg, GTK settings, tray, hotkey)"
-license = "MIT"
 
 [dependencies]
 anyhow = "1.0.105"
